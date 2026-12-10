@@ -1,11 +1,11 @@
 from fastapi import APIRouter, HTTPException, Depends
-from sqlalchemy import desc
 from sqlalchemy.orm import Session
 from typing import List
 import random
 
 from backend.database.database import get_db
-from backend.database.models import Player, Team, Leaderboard
+from backend.database.models import Player, Team
+from backend.database import leaderboard_store
 from backend.schemas.schemas import LeaderboardEntry, RandomPlayerResponse, PlayerResponse, TeamResponse
 
 # API Routes
@@ -109,29 +109,12 @@ async def get_all_teams(db: Session = Depends(get_db)):
 
 @router.get("/leaderboard", response_model=List[LeaderboardEntry])
 async def get_leaderboard(limit: int = 10, db: Session = Depends(get_db)):
-    """Get the top scores from the leaderboard"""
+    """Get the top scores from the leaderboard (Firestore on Cloud Run, SQLite locally)"""
     try:
-        top_scores = (
-            db.query(Leaderboard)
-            .order_by(desc(Leaderboard.score), Leaderboard.timestamp)
-            .limit(limit)
-            .all()
-        )
-
-        leaderboard = []
-        for idx, entry in enumerate(top_scores, 1):
-            leaderboard.append(
-                LeaderboardEntry(
-                    id=entry.id,
-                    player_name=entry.player_name,
-                    score=entry.score,
-                    timestamp=entry.timestamp,
-                    rank=idx
-                )
-            )
-
-        return leaderboard
+        return [
+            LeaderboardEntry(rank=idx, **entry)
+            for idx, entry in enumerate(leaderboard_store.top_scores(db, limit), 1)
+        ]
 
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error fetching leaderboard: {str(e)}")
-

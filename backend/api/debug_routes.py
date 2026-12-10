@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 
 from backend.database.database import get_db, engine, Base
 from backend.database.models import Player, Team, Leaderboard
+from backend.database import leaderboard_store
 import backend.utils.etl_pipeline as etl
 
 router = APIRouter()
@@ -43,8 +44,11 @@ async def reset_database(db: Session = Depends(get_db)):
         raise HTTPException(status_code=500, detail=f"Error resetting database: {str(e)}")
 
 @router.get("/reset-scores")
-async def reset_database(db: Session = Depends(get_db)):
-    """Reset user scoring data - USE WITH CAUTION! (Development only)"""
+async def reset_scores(db: Session = Depends(get_db)):
+    """Reset local user scoring data - USE WITH CAUTION! (Development only)"""
+    if leaderboard_store.ON_CLOUD_RUN:
+        # The deployed leaderboard lives in Firestore; don't expose a public wipe endpoint for it
+        raise HTTPException(status_code=403, detail="Score reset is disabled on the deployed service")
     try:
         # Drop external data tables and recreate
         Base.metadata.drop_all(bind=engine, tables=[Leaderboard.__table__])

@@ -33,7 +33,7 @@ class ScoreSubmission(BaseModel):
     total_questions: Optional[int] = None
 
 class LeaderboardEntry(BaseModel):
-    id: int
+    id: str  # Firestore document id on Cloud Run, row id locally
     player_name: str
     score: int
     timestamp: datetime
