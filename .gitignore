@@ -78,12 +78,6 @@ frontend/.env
 frontend/.env.local
 frontend/.env.production
 
-# Netlify
-.netlify/
-
-# Railway
-.railway/
-
 # OS generated files
 .DS_Store
 .DS_Store?

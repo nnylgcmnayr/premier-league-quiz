@@ -66,15 +66,23 @@ Tables are created on startup, and player and team data is reloaded from the FPL
 | GET | `/api/players`, `/api/player/{id}`, `/api/teams` | Full player and team data |
 | GET | `/api/debug/database-info`, `/reset-database`, `/reset-scores` | Dev helpers (`reset-scores` is disabled on Cloud Run) |
 
-## Deploying the backend
+## Deploying
 
 ```bash
+# Backend -> Cloud Run
 IMG=us-central1-docker.pkg.dev/premier-league-quiz-496917/quiz-repo/quiz-backend:<tag>
 gcloud builds submit --region us-central1 --tag $IMG .
 gcloud run deploy quiz-backend --region us-central1 --image $IMG
+
+# Frontend -> Cloud Storage
+cd frontend
+REACT_APP_API_URL=https://quiz-backend-179002348931.us-central1.run.app \
+PUBLIC_URL=https://storage.googleapis.com/premier-league-quiz-assets/cloudrun \
+npm run build
+gcloud storage rsync build gs://premier-league-quiz-assets/cloudrun --recursive
 ```
 
-Afterwards, delete old image tags to stay under Artifact Registry's 0.5 GB of free storage.
+After a backend deploy, delete old image tags to stay under Artifact Registry's 0.5 GB of free storage.
 
 ---
 Portfolio project by Ryan McGlynn. Player data comes from the public Fantasy Premier League API.

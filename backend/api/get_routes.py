@@ -63,7 +63,7 @@ async def get_all_players(db: Session = Depends(get_db)):
 @router.get("/player/{player_id}", response_model=PlayerResponse)
 async def get_player_by_id(player_id: int, db: Session = Depends(get_db)):
     """Get a player by id"""
-    player = db.query(Player).get({player_id})
+    player = db.get(Player, player_id)
     if player:
         return PlayerResponse(
             id=player.player_id,
